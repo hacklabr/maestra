@@ -210,6 +210,21 @@ MD
   check_grep "ops points to its kernel" 'kernel/ops-kernel.md' "$ops"
   check_file "greppable catalog installed" "$home/.config/$configdir/maestra/instructions/catalog/design/design-ux-researcher.md"
 
+  # R26: planner agent — top-level primary agent with baked dialect + question tool,
+  # pointing to the planner kernel; instructions installed byte-identical to dist.
+  check_file "planner agent md generated" "$home/.config/$configdir/agents/maestra-planner.md"
+  check_grep "planner dialect baked ($dialect)" "$dialect" "$home/.config/$configdir/agents/maestra-planner.md"
+  check_grep "planner points to its kernel" 'kernel/maestra-planner-kernel.md' "$home/.config/$configdir/agents/maestra-planner.md"
+  check_grep "planner lazy reference pointer" 'reference/planner-documents.md' "$home/.config/$configdir/agents/maestra-planner.md"
+  check_grep "planner question tool baked" 'question. tool' "$home/.config/$configdir/agents/maestra-planner.md"
+  check_file "planner kernel installed" "$home/.config/$configdir/maestra/instructions/kernel/maestra-planner-kernel.md"
+  check_file "planner reference installed" "$home/.config/$configdir/maestra/instructions/reference/planner-documents.md"
+  local inst_ok=1
+  for sub in kernel journeys reference templates; do
+    diff -r "$ROOT/dist/instructions/$sub" "$home/.config/$configdir/maestra/instructions/$sub" >/dev/null 2>&1 || inst_ok=0
+  done
+  [ "$inst_ok" -eq 1 ] && ok "installed instructions byte-identical to dist (kernel/journeys/reference/templates)" || bad "installed instructions byte-identical to dist (kernel/journeys/reference/templates)"
+
   # 2. maestra_status
   node "$ROOT/scripts/smoke/run-tool.mjs" status "$repo" > "$cell/status.json" 2>/dev/null
   check_json "status: platform=$platform" "$cell/status.json" "d.capabilities.platform==='$platform'"

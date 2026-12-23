@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildAgentMarkdown, buildDirectAgentMarkdown, buildIssueWriterAgentMarkdown } from "./maestra-agent.js"
+import { buildAgentMarkdown, buildDirectAgentMarkdown, buildIssueWriterAgentMarkdown, buildPlannerAgentMarkdown } from "./maestra-agent.js"
 
 /** R17: every bootstrap loads instruction files via the plugin tool. */
 const TOOL = "maestra_read_instructions"
@@ -224,5 +224,74 @@ describe("buildIssueWriterAgentMarkdown (quick capture — stage-0)", () => {
     expect(buildDirectAgentMarkdown("opencode")).not.toContain("J11 delegation")
     expect(buildAgentMarkdown("opencode")).not.toContain("Stage 3 publish")
     expect(buildDirectAgentMarkdown("opencode")).not.toContain("Stage 3 publish")
+  })
+})
+
+describe("buildPlannerAgentMarkdown (R26 — Maestra-Planner)", () => {
+  const PLANNER_TOOL = "maestra_read_instructions"
+
+  it("OpenCode: mode primary, description names Maestra-Planner and explicit invocation", () => {
+    const md = buildPlannerAgentMarkdown("opencode")
+
+    expect(md).toContain("mode: primary")
+    const descLine = md.split("\n").find((l) => l.startsWith("description:"))!
+    expect(descLine).toContain("Maestra-Planner")
+    expect(descLine.toLowerCase()).toContain("explicitly invoked")
+  })
+
+  it("lean bootstrap: points to the planner kernel via the plugin tool — no router duplication", () => {
+    const md = buildPlannerAgentMarkdown("opencode")
+
+    expect(md).toContain(`${PLANNER_TOOL}({path: "kernel/maestra-planner-kernel.md"})`)
+    expect(md).toContain(`${PLANNER_TOOL}({path: "reference/planner-documents.md"})`)
+    expect(md).toContain("single source")
+    // No delivery-flow router duplication and no other kernels.
+    expect(md).not.toContain("maestra-kernel.md")
+    expect(md).not.toContain("maestra-direct-kernel.md")
+    expect(md).not.toContain("issue-writer-kernel.md")
+    expect(md).not.toContain("j1-triage.md")
+    expect(md).not.toContain("j2-resume.md")
+  })
+
+  it("lazy domain loading is stated (reference before first write / formal handoff)", () => {
+    const md = buildPlannerAgentMarkdown("opencode")
+
+    expect(md).toContain("before the first file")
+    expect(md).toContain("formal handoff")
+  })
+
+  it("renders the host dialect for both hosts", () => {
+    expect(buildPlannerAgentMarkdown("opencode")).toContain("`task` tool")
+    expect(buildPlannerAgentMarkdown("mimocode")).toContain("`actor` tool")
+    for (const host of ["opencode", "mimocode"] as const) {
+      expect(buildPlannerAgentMarkdown(host)).toContain("## Host dialect")
+    }
+  })
+
+  it("optional host question tool is baked for both hosts — planner wording, not J11 capture wording", () => {
+    for (const host of ["opencode", "mimocode"] as const) {
+      const md = buildPlannerAgentMarkdown(host)
+      expect(md).toContain("## Host question tool (optional)")
+      expect(md).toContain("`question` tool")
+      expect(md).toContain("focal question")
+    }
+    expect(buildPlannerAgentMarkdown("opencode")).not.toContain("J11 Stage 1")
+  })
+
+  it("no permission grants and no mechanical-safety claims in the bootstrap", () => {
+    const md = buildPlannerAgentMarkdown("opencode")
+
+    expect(md).not.toContain("external_directory")
+    expect(md).not.toContain(".config")
+    expect(md).not.toContain("maestra/instructions")
+    expect(md).not.toContain("system blocks")
+    expect(md).not.toContain("mechanically enforced")
+  })
+
+  it("framing is planning/documentation — formal journeys stay with the standard agent", () => {
+    const md = buildPlannerAgentMarkdown("opencode")
+
+    expect(md).toContain("planning")
+    expect(md).toContain("standard `maestra` agent")
   })
 })

@@ -109,3 +109,51 @@ describe("extractDeclaredArtifactPath (G-05)", () => {
     expect(extractDeclaredArtifactPath("technical comment on the issue itself")).toBeNull()
   })
 })
+
+describe("parser guards — non-flow Planner documents (R26, RF-83)", () => {
+  const PLANNER_BODY = [
+    "## Summary",
+    "",
+    "Planning context for the bounded subject: monthly reports analysis.",
+    "",
+    "Origin: planner — subject: monthly reports — receipt: r1",
+    "",
+    "~~~yaml",
+    "schema_id: planner-standing-v1",
+    "scope_items: []",
+    "~~~",
+    "",
+    " Standing fields are behavioral context, not flow metadata.",
+  ].join("\n")
+
+  it("a Planner receipt body without a P1 metadata line yields null metadata", () => {
+    expect(parseMetadataLine(PLANNER_BODY)).toBeNull()
+  })
+
+  it("planner-flavored labels stay outside the frozen flow vocabulary", () => {
+    expect(
+      classifyLabels(["planner-origin", "planner-receipt", "bug", "documentation"]),
+    ).toEqual({ variant: null, stages: [], markers: [] })
+  })
+
+  it("a structured Planner origin line never parses as variant metadata", () => {
+    expect(parseMetadataLine("Origin: planner — subject: monthly reports — receipt: r1")).toBeNull()
+  })
+
+  it("standing schema text copied into a body confers no flow metadata", () => {
+    expect(parseMetadataLine("schema_id: planner-standing-v1\nclass: documented-acceptance")).toBeNull()
+    expect(classifyLabels(["schema_id: planner-standing-v1"])).toEqual({
+      variant: null,
+      stages: [],
+      markers: [],
+    })
+  })
+
+  it("real flow metadata still parses (control)", () => {
+    expect(
+      parseMetadataLine(
+        "Origin: planner\n\n**Variant:** minimal · **Current stage:** stage-1 · **Epic:** #9 · **Round:** R02",
+      )?.variant,
+    ).toBe("minimal")
+  })
+})
