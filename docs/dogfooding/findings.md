@@ -829,3 +829,13 @@
 - Sintoma: o installer grava `"plugin": ["file://…​/dist/index.js"]` (contrato V1: arquivo). O V2 normaliza a chave legacy `plugin`, converte o file URL em path, mas exige **diretório** — log do servidor: `WARN "configured plugin path must be a directory" target=…​/dist/index.js` (×2, incl. opencode-mesa). Entrada experimental em `plugins: ["file://…​/repo"]` (diretório raiz do pacote) é **ignorada em silêncio** — sem WARN, sem load. Resultado: plugin instalado que nunca carrega, sem erro visível ao usuário.
 - Tentativas/workaround: (1) mover p/ chave `plugins` — ignorada; (2) ler o loader do binário V2 (`isFile → warn+drop`); (3) doc oficial "Configure plugins": V2 descobre **arquivos .ts/.js diretos e diretórios de pacote** em `~/.config/opencode/plugins/` — criado shim `~/.config/opencode/plugins/maestra.js` com `export { default } from "file://…​/dist/index.js"` → plugin ativo (`source.type=local`), 5 tools registradas com schema correta e `maestra_read_instructions` executando ao vivo. Fix do installer segue este mecanismo (opencode host).
 - Status: triaged→R25
+
+## F055 — Kernel direto pedia confirmação de variante no modo Direct ("confirmed, not re-derived" virava pergunta CONDENSED/FULL)
+
+- **Data:** 2026-12-23
+- **Categoria:** `instruction-ambiguous`
+- **Origem:** sessão Maestra-Direct — usuário relatou que o facilitador fica oferecendo mudança para CONDENSED/FULL, quando Direct deve ser sempre Minimal sem importunar.
+- **Sintoma:** `maestra-direct-kernel.md` Fase 1 dizia "the classification is confirmed, not re-derived" — a palavra "confirmed" levava o facilitador a perguntar/confirmar a variante a cada demanda, contradizendo a intenção do modo direto.
+- **Tentativas/workaround:** humano precisava reafirmar manualmente que Direct = Minimal.
+- **Correção:** kernel v9 — variante FIXA em Minimal no direct mode; proibido perguntar/oferecer/confirmar CONDENSED/FULL; se a demanda realmente exceder Minimal, uma linha sugerindo o agente `maestra` padrão, nunca upgrade in-session.
+- **Status:** fixed (kernel v9, 2026-12-23)

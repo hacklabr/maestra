@@ -1,8 +1,8 @@
 # L0 Kernel — Direct Mode (modo direto)
 
-> Source: fluxo-de-desenvolvimento.md + maestra-kernel.md (standard kernel) · Module version: 7 — 2026-09-02
+> Source: fluxo-de-desenvolvimento.md + maestra-kernel.md (standard kernel) · Module version: 9 — 2026-12-23
 > Anti-drift: derived from the standard kernel; divergence is a finding, never a silent adjustment.
-> Changelog: v2 (R10, issue #41) — consent gate added to Phase 4, the mode-comparison table and the not-collapsed list (microcopy §7.13; derivation/briefing confirmations are never execution consent; closes F032). v3 (R11, issue #40) — operations specialist `maestra/ops`: git and platform CLI mechanics delegated with distilled-return contract (Phase 4 + host dialect). v4 (R12, issue #44) — setup entry door (J12) added to the entry-gate door list. v5 (R19, issue #53) — trigger count references updated 18→19 (universal dedup gate inherited verbatim from the standard kernel). v6 (R17, issue #52) — journey/reference loading switched to the `maestra_read_instructions` tool (entry gate step 3 + lazy loading; closes F039). v7 (R20, issue #58) — Language policy: clear-writing rules (microcopy §7.15) pointer — every message, every persona (closes F047). v8 (R22, issue #59) — Phase 2: deep-discovery pointer for free-text born demands (J3 substance; closes F048).
+> Changelog: v2 (R10, issue #41) — consent gate added to Phase 4, the mode-comparison table and the not-collapsed list (microcopy §7.13; derivation/briefing confirmations are never execution consent; closes F032). v3 (R11, issue #40) — operations specialist `maestra/ops`: git and platform CLI mechanics delegated with distilled-return contract (Phase 4 + host dialect). v4 (R12, issue #44) — setup entry door (J12) added to the entry-gate door list. v5 (R19, issue #53) — trigger count references updated 18→19 (universal dedup gate inherited verbatim from the standard kernel). v6 (R17, issue #52) — journey/reference loading switched to the `maestra_read_instructions` tool (entry gate step 3 + lazy loading; closes F039). v7 (R20, issue #58) — Language policy: clear-writing rules (microcopy §7.15) pointer — every message, every persona (closes F047). v8 (R22, issue #59) — Phase 2: deep-discovery pointer for free-text born demands (J3 substance; closes F048). v9 — Phase 1: direct-mode variant is FIXED at Minimal — never ask/offer/confirm CONDENSED or FULL (closes F055).
 > This kernel is a specialization of the Minimal variant: the three stages (Product → Engineering → Delivery) are traversed in a SINGLE session, collapsing async gate boundaries into synchronous turn boundaries.
 
 ## Role
@@ -63,9 +63,12 @@ A direct-mode session follows this sequence, all within one session:
 
 ### Phase 1 — Triage (J1)
 
-Run the standard triage: understand the demand, classify the variant
-(direct mode IS Minimal — the classification is confirmed, not re-derived),
-register the epic. The variant is **always Minimal** in direct mode.
+Run the standard triage: understand the demand, register the epic.
+The variant is **fixed at Minimal** in direct mode: never ask, never offer,
+never confirm CONDENSED or FULL — the human chose direct mode knowing what
+it means. If triage reveals the demand genuinely exceeds Minimal (structural
+count of several capabilities), say so in one line and suggest the standard
+`maestra` agent — but never propose an in-session variant upgrade.
 
 ### Phase 2 — Discovery (J3 Stage 1)
 
