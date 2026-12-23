@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync } fr
 import { homedir } from "node:os"
 import { join, dirname, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { buildAgentMarkdown, buildDirectAgentMarkdown, buildIssueWriterAgentMarkdown, type HostId } from "../agents/maestra-agent.js"
+import { buildAgentMarkdown, buildDirectAgentMarkdown, buildIssueWriterAgentMarkdown, buildPlannerAgentMarkdown, type HostId } from "../agents/maestra-agent.js"
 import { buildShellAgentMarkdown, SHELL_AGENT_FILENAME } from "../agents/specialists.js"
 import { buildOpsAgentMarkdown, OPS_AGENT_FILENAME } from "../agents/ops.js"
 
@@ -90,6 +90,11 @@ function installForHost(host: HostSpec): void {
   const issueWriterAgentPath = join(agentsDir, "maestra-issue-writer.md")
   writeFileSync(issueWriterAgentPath, buildIssueWriterAgentMarkdown(host.id), "utf-8")
 
+  // Planner agent (R26): explicitly invoked, non-linear planning/documentation
+  // agent — top-level primary agent, same directory as maestra.md.
+  const plannerAgentPath = join(agentsDir, "maestra-planner.md")
+  writeFileSync(plannerAgentPath, buildPlannerAgentMarkdown(host.id), "utf-8")
+
   // ONE shell specialist subagent (design A): agents/maestra/especialista.md →
   // spawnable as "maestra/especialista"; persona injected in the task/actor
   // prompt from the greppable catalog. Replaces the 12 curated agents.
@@ -109,6 +114,7 @@ function installForHost(host: HostSpec): void {
   console.log(`[maestra] ${host.id}: agent        → ${agentPath}`)
   console.log(`[maestra] ${host.id}: direct agent → ${directAgentPath}`)
   console.log(`[maestra] ${host.id}: issue-writer  → ${issueWriterAgentPath}`)
+  console.log(`[maestra] ${host.id}: planner     → ${plannerAgentPath}`)
   console.log(`[maestra] ${host.id}: shell        → ${shellPath} (persona on demand)`)
   console.log(`[maestra] ${host.id}: ops          → ${opsPath}`)
 

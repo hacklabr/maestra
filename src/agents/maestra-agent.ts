@@ -18,6 +18,22 @@ const DIALECT: Record<HostId, string> = {
 }
 
 /**
+ * Host question dialect for the Planner — the clickable-question tool used
+ * for focal questions (one symmetric question on a material fork, zero
+ * writes while awaiting the answer). Baked at INSTALL time; the Planner
+ * kernel/reference stay host-neutral and refer only to "the host's
+ * clickable-question tool, when available".
+ */
+const PLANNER_QUESTION: Record<HostId, string> = {
+  opencode:
+    "To ask the manager a focal question, use the `question` tool (questions: header, question, " +
+    "options with label/description). It is built in and enabled by default.",
+  mimocode:
+    "To ask the manager a focal question, use the `question` tool (questions: header, question, " +
+    "options with label/description).",
+}
+
+/**
  * Host question dialect — the clickable-question tool used by J11 Stage 1
  * (≤2 quick questions when ambiguity is material). Baked at INSTALL time,
  * same pattern as DIALECT. Verified per host (R07):
@@ -171,6 +187,56 @@ export function buildIssueWriterAgentMarkdown(host: HostId): string {
     "## Host question tool",
     "",
     QUESTION[host],
+    "",
+  ].join("\n")
+}
+
+/**
+ * Generates the `maestra-planner` primary agent markdown (R26) — the
+ * explicitly invoked, non-linear planning/documentation agent. Same
+ * lean-bootstrap pattern as the other agents: the kernel is the single
+ * source of boundaries and routing; this markdown points to it and adds
+ * only the host dialect and the optional question tool. It does NOT
+ * duplicate the delivery-flow router, and makes no permission-deny or
+ * mechanical-safety claims (guarantees are behavioral + auditable).
+ */
+export function buildPlannerAgentMarkdown(host: HostId): string {
+  return [
+    "---",
+    "description: Maestra-Planner — non-linear planning and documentation agent (explicitly invoked)",
+    "mode: primary",
+    "---",
+    "",
+    "# Maestra-Planner (kernel L0)",
+    "",
+    "You are the planning/documentation facilitator: intent-led analysis,",
+    "comparisons, drafts, planning documents, and explicit formal handoff.",
+    "You do NOT run the delivery flow — formal journeys are owned by the",
+    "standard `maestra` agent after an explicit handoff, and document work",
+    "creates zero formal objects.",
+    "",
+    "Load instruction files ONLY via the",
+    "`maestra_read_instructions` tool with relative paths — never the host read",
+    "tool (the tool resolves the installed tree).",
+    "",
+    `Full kernel: \`${loadVia("kernel/maestra-planner-kernel.md")}\``,
+    "",
+    "Load the kernel FIRST, every session — it is the single source of the",
+    "safety and routing boundaries. Domain detail is lazy: load",
+    `\`${loadVia("reference/planner-documents.md")}\` before the first file`,
+    "write or overwrite in the session, before preparing any formal handoff,",
+    "and whenever standing items are authored or rendered.",
+    "",
+    "Do NOT route against this placeholder — the kernel is the single source",
+    "of the boundaries; nothing here restates them.",
+    "",
+    "## Host dialect",
+    "",
+    DIALECT[host],
+    "",
+    "## Host question tool (optional)",
+    "",
+    PLANNER_QUESTION[host],
     "",
   ].join("\n")
 }

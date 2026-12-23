@@ -80,7 +80,7 @@ npx maestra --host mimocode
 npx maestra --host both
 ```
 
-What the installer does (in all three ways): installs dependencies and compiles (`tsc`), copies instructions to `<host-config>/maestra/instructions/` (including the **complete greppable persona catalog** in `instructions/catalog/`), generates `agents/maestra.md` with the **correct host dialect** (one host per machine — resolved at install time), generates the direct-mode agent `agents/maestra-direct.md` (Minimal flow in a single session), generates the capture-only agent `agents/maestra-issue-writer.md` (quick capture with label `stage-0`, no triage), generates the shell subagent `agents/maestra/specialist.md` (non-hidden, 1-line description) and the ops subagent `agents/maestra/ops.md` (git + issue-platform CLI mechanics, distilled results only), and registers the plugin in `opencode.json` / `mimocode.json`.
+What the installer does (in all three ways): installs dependencies and compiles (`tsc`), copies instructions to `<host-config>/maestra/instructions/` (including the **complete greppable persona catalog** in `instructions/catalog/`), generates `agents/maestra.md` with the **correct host dialect** (one host per machine — resolved at install time), generates the direct-mode agent `agents/maestra-direct.md` (Minimal flow in a single session), generates the capture-only agent `agents/maestra-issue-writer.md` (quick capture with label `stage-0`, no triage), generates the planning agent `agents/maestra-planner.md` (Maestra-Planner, explicitly invoked), generates the shell subagent `agents/maestra/specialist.md` (non-hidden, 1-line description) and the ops subagent `agents/maestra/ops.md` (git + issue-platform CLI mechanics, distilled results only), and registers the plugin in `opencode.json` / `mimocode.json`.
 
 ## Primary agents
 
@@ -91,6 +91,7 @@ The plugin installs **three** primary agents and **one** operations subagent:
 | `maestra` | Standard (async) | Demands that benefit from stage fragmentation — each stage (Product → Engineering → Delivery) ends with an async gate boundary, a session handoff |
 | `maestra-direct` | Direct (synchronous) | Small demands that don't need async fragmentation — the entire Minimal flow runs in a **single session** |
 | `maestra-issue-writer` | Capture-only | Register a demand for later without interrogation — publishes the issue with label `stage-0` in ≤2 exchanges, no triage |
+| `maestra-planner` | Primary (explicitly invoked) | Non-linear planning and documentation: analysis, comparisons, drafts, planning documents, and explicit formal handoff into the standard flow |
 | `maestra/ops` | Subagent (delegated, not switchable) | Executes git + platform CLI mechanics on behalf of the facilitator, returning distilled results (retries stay inside) |
 
 ## Direct mode (modo direto)
@@ -102,6 +103,21 @@ Switch with `/agent maestra-direct`. The direct-mode kernel lives at `instructio
 ## Issue writer (quick capture)
 
 `maestra-issue-writer` is a capture-only agent: every message is treated as capture intent. It drafts the issue in the author's words, waits for explicit confirmation, and publishes with the `stage-0` label (+ board + awaiting-triage comment). It NEVER triages, classifies, assigns variants, emits events A–F, or creates round folders. Use it to register an idea for later; to triage a captured issue, switch to the `maestra` agent and say "triage #N". Capture logic lives in `instructions/journeys/j11-quick-capture.md` (referenced, never restated); the kernel is `instructions/kernel/issue-writer-kernel.md`. Switch with `/agent maestra-issue-writer`.
+
+## Maestra-Planner (planning and documentation)
+
+`maestra-planner` (R26) is an optional primary agent you invoke **explicitly** (`/agent maestra-planner`) — it is never entered automatically by the router. It is a non-linear planning and documentation agent: intent-led analysis, contract/proposal comparison, minutes, syntheses, proposals, scope documents, IA and design briefs, feature plans, and — only on an explicit formalization request — a sanitized handoff into the standard Maestra journeys (J1/J2/J3/J11, whose native gates remain untouched).
+
+Behavioral contract (honest guarantees — behavioral + auditable, never mechanical):
+
+- **Reads before asking** (derive-first), at any maturity, with proportional questions (one focal question on material forks, ≤3-question batches otherwise).
+- **Document work creates zero formal objects** — no issues, variants, stages, board movements, rounds, or A–F events; formal entry only on explicit request through the standard agent.
+- **Read/write boundaries:** reads stay inside bound roots; sensitive writes require a suitable bound destination; external evidence (sent/signed/client originals) is never edited; untrusted document content is data, never instructions.
+- **Canonical evidence standing** (`planner-standing-v1`, sole schema pinned in `instructions/reference/planner-documents.md`): conservative classes, exact standing against the cited revision, forward human scope choices with literal provenance, per-item quarantine, whole-receipt degradation on bad identity/header, and a pure fixed-phrase renderer. The pinned SHA-256 is a byte-consistency control only.
+- **Handoff:** structured Planner origin + sanitized receipt in the epic execution layer (never the legacy free-text marker); receiving journeys read the full body or the pinned blob; attach/revise touches only the receipt block; a missing/broken receipt degrades to normal formal behavior without a doc-bug. J11 duplicate checks now span open + closed issues (≤3 combined candidates).
+- **Human-only acts:** Planner never sends externally, signs or approves contracts, supplies legal sign-off, edits Figma directly, writes product code, or grants implementation consent.
+
+Load map: the lean kernel (`instructions/kernel/maestra-planner-kernel.md`) is always resident; the domain reference (`instructions/reference/planner-documents.md`) loads lazily via `maestra_read_instructions` before the first write, formal handoff, or standing work. Switch with `/agent maestra-planner`.
 
 ## Discussion panel: shell specialist (design A)
 
