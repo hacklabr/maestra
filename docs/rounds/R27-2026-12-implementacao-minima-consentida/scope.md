@@ -45,3 +45,7 @@ minimal — um comportamento observável: nenhuma implementação começa sem en
 - Exigir sempre duas alternativas; a intermediária é opcional.
 - Proibir robustez ou testes quando aprovados conscientemente pelo humano.
 - Alterar máquina de estados, aritmética de gates ou a mecânica de execução depois do consentimento.
+
+## Execution addendum — 2026-12-30
+
+Por decisão explícita do humano ("faça o merge localmente e crie uma tag"), a sessão de QA desta rodada foi substituída por merge local em `main` e release patch local `v1.7.2`. O override foi registrado antes da operação e não altera o workflow permanente. O release atualizou `package.json` e `package-lock.json`; nenhum push foi autorizado ou executado. Ver `deviations.md`, desvios 1 e 2.
