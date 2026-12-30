@@ -15,4 +15,4 @@
     - In Progress: 47fc9ee4
     - in review: de6af3ab
     - Done: 98236657
-- setup-verified: 1.6.0
+- setup-verified: 1.7.1
