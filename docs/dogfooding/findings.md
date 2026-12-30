@@ -839,3 +839,91 @@
 - **Tentativas/workaround:** humano precisava reafirmar manualmente que Direct = Minimal.
 - **Correção:** kernel v9 — variante FIXA em Minimal no direct mode; proibido perguntar/oferecer/confirmar CONDENSED/FULL; se a demanda realmente exceder Minimal, uma linha sugerindo o agente `maestra` padrão, nunca upgrade in-session.
 - **Status:** fixed (kernel v9, 2026-12-23)
+
+## F056 — Subagente de especialista expira aguardando response headers durante rodada Mesa
+- Data: 2026-12-28
+- Categoria: tool-retry
+- Origem: sessão Mesa `202612281358_d432_processos-documentacao-projetos-web`, rodada r1, análise independente de sustentação.
+- Sintoma: a delegação `mesa/specialist` usando `llm-pool/k3.1-pro#high` terminou com `Timed out waiting for response headers`, sem análise registrada.
+- Tentativas/workaround: primeira tentativa falhou; a sessão será retomada pelo mesmo `sessionID` para preservar contexto e evitar duplicação.
+- Status: open
+
+## F057 — Smoke de upgrade executou instalador real sem `HOME` isolado
+- Data: 2026-12-28
+- Categoria: instruction-ambiguous
+- Origem: implementação Phase 0 do Maestra-Planner, worktree `maestra-planner-phase0`, faixa PK/S (installer/smoke)
+- Sintoma: A primeira tentativa do bloco de upgrade não sobrescrevia `HOME` e executou o instalador real contra `/home/rafael/.config/opencode`, produzindo efeito fora da worktree autorizada. O script foi corrigido imediatamente e as execuções seguintes ficaram isoladas; o smoke final passou com 233 checks e 0 falhas. O conteúdo exato da alteração externa não foi restaurado porque qualquer nova escrita fora do escopo seria igualmente não autorizada.
+- Tentativas/workaround: Correção imediata do script para forçar `HOME` isolado em todos os caminhos de instalação e smoke; reexecução isolada bem-sucedida. Nenhuma restauração foi tentada.
+- Status: open
+
+## F058 — Inspeção com `install.js --help` executa instalação real por ausência de guarda de help
+- Data: 2026-12-28
+- Categoria: instruction-ambiguous
+- Origem: implementação Phase 0 do Maestra-Planner, worktree `maestra-planner-phase0`, faixa RT/OR (host probes)
+- Sintoma: A inspeção `node dist/installer/install.js --help` não possuía guarda para o argumento e executou uma instalação real em `$HOME/.config/opencode`. O arquivo `opencode.json` não foi modificado. O ponteiro `~/.config/opencode/plugins/maestra.js` foi restaurado para o checkout principal `dist/index.js`; arquivos `.md` de agentes foram atualizados pelo build da worktree e podem ser restaurados byte-identicamente ao reinstalar a partir do checkout principal. Não houve nova tentativa de escrita de restauração além dessa constatação.
+- Tentativas/workaround: Restauração imediata do ponteiro para o checkout principal; os probes reais seguintes passaram a usar `HOME`/`XDG` temporários isolados e limpeza dos processos iniciados. O probe OpenCode v2.5.1 com mock SSE foi concluído sem inferência.
+- Status: open
+
+## F059 — Primeira chamada `mesa.record_decision` falha: `reason` aninhado no payload em vez de top-level
+- Data: 2026-12-30
+- Categoria: tool-retry
+- Origem: sessão Mesa Maestra-Planner, rodada r6 (manager) — registro de decisão de emenda de plano/gate
+- Sintoma: a primeira chamada `mesa.record_decision` para uma decisão de emenda de plano/gate falhou na validação porque o campo `reason` foi enviado aninhado dentro do `payload` em vez de no nível superior exigido pela ferramenta. A chamada corrigida (com `reason` no top-level) foi bem-sucedida.
+- Tentativas/workaround: `reason` movido para o nível superior e retentado uma única vez; sucesso imediato. Sem impacto no produto.
+- Status: open
+
+## F060 — Tentativas de subagentes GLM falham com `all keys failed or unavailable`
+- Data: 2026-12-30
+- Categoria: tool-retry
+- Origem: Maestra-Planner r6 QA handoff harness session
+- Sintoma: two GLM subagent attempts returned state=error `all keys failed or unavailable`; a separate dogfooding ops GLM attempt failed the same way.
+- Tentativas/workaround: resumed QA with k3.1-pro high and this record with k3.2-flash high; no tests or acceptance changed.
+- Status: open
+
+## F061 — Mesa round tools deadlock on missing POSITION and open round state in r8/r9 transition
+- Data: 2026-12-30
+- Categoria: tool-retry
+- Origem: Maestra-Planner r8 independent QA
+- Sintoma: specialist reported `register_analysis` refused with `No open round`; Manager `close_round` then refused for missing declared POSITION and `open_round` for r9 refused because r8 was still open.
+- Tentativas/workaround: closed r8 with `close_round` using `humanOverride:true` under documented standing overnight authorization, citing the FS-first report and POSITION, then opened r9. No test results changed.
+- Status: open
+
+## F062 — Escopo e custo ampliados sem validar requisito nem proposta de implementação com o humano
+- Data: 2026-12-30
+- Categoria: instruction-ambiguous
+- Origem: relato do humano sobre sessão de desenvolvimento do fluxo de pré-projeto (Maestra-Planner) neste repositório e sessão de recatalogação/higienização de banco WordPress em outro projeto
+- Sintoma: no Maestra-Planner, foram criados um oráculo e testes live com execução de horas e alto consumo de tokens sem consulta prévia. Na demanda WordPress, o pedido por uma solução replicável em dumps zerados — pretendida como um script simples ou lista de SQLs de uso único — resultou, sem aprovação humana, em uma plataforma com rollback e numerosos testes unitários e de integração. Nos dois casos, a implementação excedeu unilateralmente a solução mínima necessária e ampliou custo e complexidade.
+- Tentativas/workaround: o humano interrompeu o padrão e exigiu três travas explícitas: confirmar o entendimento e resolver ambiguidades antes do desenvolvimento; analisar a menor implementação que satisfaz o requisito; obter aprovação humana da proposta mínima ou de uma alternativa intermediária antes de implementar.
+- Status: triaged→R27
+
+## F063 — Variante Condensada proposta no modo direto, cuja variante é fixa em Minimal (recorrência de F055)
+- Data: 2026-12-30
+- Categoria: instruction-ambiguous
+- Origem: triagem da demanda de consentimento e implementação mínima, sessão Direct deste repositório
+- Sintoma: o facilitador propôs origem de produto e variante Condensada antes de carregar o kernel Direct, que fixa a variante em Minimal e proíbe oferecer ou confirmar Condensed/Full. O humano confirmou a classificação incorreta; nenhuma issue ou onda foi criada.
+- Tentativas/workaround: ao carregar o kernel Direct para o nascimento da demanda, o facilitador identificou a violação, corrigiu explicitamente a classificação para Minimal pelo comportamento observável único e informou o humano antes de prosseguir.
+- Status: open
+
+## F064 — `maestra_issue_digest` chamado com `number` em vez de `issue`
+- Data: 2026-12-30
+- Categoria: tool-retry
+- Origem: deduplicação da demanda de consentimento e implementação mínima, sessão Direct
+- Sintoma: a primeira chamada de `maestra_issue_digest` usou `{number: 41}` e foi rejeitada pelo schema, que exige `{issue: 41}`.
+- Tentativas/workaround: erro de validação lido; uma nova chamada com o campo `issue` corrigido.
+- Status: open
+
+## F065 — Nome da jornada J3 presumido incorretamente na carga sob demanda
+- Data: 2026-12-30
+- Categoria: tool-retry
+- Origem: abertura da descoberta R27, sessão Direct
+- Sintoma: a chamada `maestra_read_instructions` usou `journeys/j3-product.md`, nome presumido pelo papel da jornada, mas o arquivo instalado é `journeys/j3-stage1.md`; a leitura falhou com "instruction file not found".
+- Tentativas/workaround: listados os arquivos `j3*` da árvore de instruções para obter o nome real antes da nova leitura.
+- Status: open
+
+## F066 — Reabertura usa coluna canônica `Not started` em board cuja coluna inicial real é `Todo`
+- Data: 2026-12-30
+- Categoria: board-state
+- Origem: reabertura da issue #41 para R27, operação delegada a maestra/ops
+- Sintoma: a issue foi reaberta e seus metadados foram atualizados, mas o card permaneceu em `Done` porque a movimentação tentou usar a opção `Not started`; o board #23 oferece `Todo`, `Ready`, `In Progress`, `in review` e `Done`.
+- Tentativas/workaround: operação de movimentação repetida usando a coluna inicial real `Todo`, conforme o mapeamento do board, sem alterar os demais metadados.
+- Status: open
