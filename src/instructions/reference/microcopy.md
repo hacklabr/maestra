@@ -1,8 +1,8 @@
 # Microcopy Library (L3 — language layer)
 
-> Source: docs/referencia/jornadas.md §7, v2.3 · Module version: 9 — 2026-09-02
+> Source: docs/referencia/jornadas.md §7, v2.3 · Module version: 12 — 2026-12-30
 > Anti-drift: verbatim templates with typed slots; post-dogfood adjustment HERE, never in code. Divergence between this module and the source is a finding, never a silent adjustment.
-> Changelog: v0 scaffold (T6) → v1 (T10): full transcription of §7.1–§7.11 with typed slots; deviations.md hook block preserved verbatim; override comment replaced by reference to the tool contract (`maestra_emit_event`); platform-neutral adaptations marked explicitly. v2 (journeys v2.3, human decision) — block §7.9 W-04 ("specialist outside the installed catalog") DELETED: shell-specialist architecture makes the whole catalog invocable; there is no longer an installed subset or "nearest" specialist. v3 (R02, ADR-001) — §7.2 "Derived state" rewritten as two-phase `<derivation>` (typed slots, internal) / `<speech>` (natural sentence, only emitted) contract + "Substate → situation translation" table + 3 few-shot anchors; the field names `variant`/`stage`/`substate`/`gate` are never enumerated to a non-technical persona. v4 (R07) — §7.12 aligned to curated capture (J11 v2): draft wording "improved from what you said", `{SUMMARY}` curated (may carry one grounding sentence), new "Duplicate found" template (create new / relate / discard), Rules line updated to the curated doctrine. v5 (R10, issue #41) — new §7.13 "Consent gate before implementation": ONE alignment message (4 steps: task explanation → doubts → execution plan → adjustment) + ONE explicit-consent question; derivation confirmation is never execution consent (closes F032). v6 (R15, issue #49) — §7.2: `awaiting-qa`/`qa-rejected` situation translations; new §7.14 "QA session conduction" (presentation template + approve/reject verdict templates; transitions execute only after the human verdict). v7 (R19, issue #53) — §7.12 "Duplicate found" declared journey-agnostic: universal-use note added (kernel trigger #19 — closed candidates count; third option spoken per context). v8 (R18, issue #54) — §7.2: `awaiting-integration` situation translation (epic complete; integration PR/MR in review — ADR-006). v9 (R20, issue #58) — new §7.15 "Clear writing rules (every message)": internal references glossed at first occurrence, English only as the proper noun of the thing, short without dropping the relevant, every persona incl. technical (closes F047). v10 (R21, issue #60) — §7.4: `{CITED_CRITERION}` example updated to the structural size ruler (recalibration R21). v11 (R22, issue #59) — new §7.16 "Deep discovery": magnitude declaration, recalibration, coverage map + deepening menu templates (closes F048; substance in J3; RF-64/65/66).
+> Changelog: v0 scaffold (T6) → v1 (T10): full transcription of §7.1–§7.11 with typed slots; deviations.md hook block preserved verbatim; override comment replaced by reference to the tool contract (`maestra_emit_event`); platform-neutral adaptations marked explicitly. v2 (journeys v2.3, human decision) — block §7.9 W-04 ("specialist outside the installed catalog") DELETED: shell-specialist architecture makes the whole catalog invocable; there is no longer an installed subset or "nearest" specialist. v3 (R02, ADR-001) — §7.2 "Derived state" rewritten as two-phase `<derivation>` (typed slots, internal) / `<speech>` (natural sentence, only emitted) contract + "Substate → situation translation" table + 3 few-shot anchors; the field names `variant`/`stage`/`substate`/`gate` are never enumerated to a non-technical persona. v4 (R07) — §7.12 aligned to curated capture (J11 v2): draft wording "improved from what you said", `{SUMMARY}` curated (may carry one grounding sentence), new "Duplicate found" template (create new / relate / discard), Rules line updated to the curated doctrine. v5 (R10, issue #41) — new §7.13 "Consent gate before implementation": ONE alignment message (4 steps: task explanation → doubts → execution plan → adjustment) + ONE explicit-consent question; derivation confirmation is never execution consent (closes F032). v6 (R15, issue #49) — §7.2: `awaiting-qa`/`qa-rejected` situation translations; new §7.14 "QA session conduction" (presentation template + approve/reject verdict templates; transitions execute only after the human verdict). v7 (R19, issue #53) — §7.12 "Duplicate found" declared journey-agnostic: universal-use note added (kernel trigger #19 — closed candidates count; third option spoken per context). v8 (R18, issue #54) — §7.2: `awaiting-integration` situation translation (epic complete; integration PR/MR in review — ADR-006). v9 (R20, issue #58) — new §7.15 "Clear writing rules (every message)": internal references glossed at first occurrence, English only as the proper noun of the thing, short without dropping the relevant, every persona incl. technical (closes F047). v10 (R21, issue #60) — §7.4: `{CITED_CRITERION}` example updated to the structural size ruler (recalibration R21). v11 (R22, issue #59) — new §7.16 "Deep discovery": magnitude declaration, recalibration, coverage map + deepening menu templates (closes F048; substance in J3; RF-64/65/66). v12 (R27, issue #41) — §7.13 now requires confirmed requirement understanding, the smallest implementation that satisfies it without neglecting security, an optional justified intermediate alternative, explicit selection, and re-approval for expansion or infeasibility (RF-87; F062).
 
 ## Usage conventions
 
@@ -720,18 +720,28 @@ Rules: author's intent, curated text — the draft is rewritten for clarity, fai
 
 **When:** before ANY implementation — dispatch whose next action is implementation (J2 STAGE 3), execution start (J5 STAGE 2), Phase 4 in direct mode. Derivation confirmation ("correct?") is state alignment, **never** execution consent (F032): the two acts never merge.
 
+### 1. Confirm the requirement before proposing the solution
+
+Present your understanding of the requirement and obtain explicit human confirmation. If a material doubt or ambiguity remains, ask and resolve it before presenting an implementation proposal; discovery and clarification are allowed, implementation is not. Requirement confirmation authorizes design work only — never implementation.
+
+### 2. Present the proportional proposal and obtain execution consent
+
 **Format:** ONE alignment message + ONE consent question. The Dev-in-flow rule (J5: answer before context, max 1 question per message) applies to the gate itself — the 4 steps are the STRUCTURE of the single message, not 4 separate questions.
 
-### Alignment message (single message, 4 steps)
+The proposal ALWAYS presents the **smallest implementation that satisfies the requirement without neglecting security**, including what it deliberately leaves out and how it will be verified. An intermediate alternative is OPTIONAL: offer it only for a concrete quality, maintenance or security gain, explaining the benefit and the added cost. Never replace the minimum proposal with only the more robust option.
+
+#### Alignment message (single message, 4 steps)
 
 ```text
 **The task ({ISSUE}):** {TASK_EXPLANATION}
 
 {DOUBTS_SENTENCE}
 
-**Execution plan:** {EXECUTION_PLAN}
+**Minimum implementation (satisfies the requirement without neglecting security):** {EXECUTION_PLAN}
 
-{ADJUSTMENT_SENTENCE} Can I start?
+**Optional intermediate alternative:** {INTERMEDIATE_PLAN}
+
+{ADJUSTMENT_SENTENCE} {CONSENT_QUESTION}
 ```
 
 | Slot | Type | Condition |
@@ -739,10 +749,18 @@ Rules: author's intent, curated text — the draft is rewritten for clarity, fai
 | `{ISSUE}` | issue ref | The task about to be implemented. |
 | `{TASK_EXPLANATION}` | 2–4 sentences | What the task is, in plain words, built FROM the artifacts (scope.md, Stage 2 technical design/technical comment) — never from session memory. |
 | `{DOUBTS_SENTENCE}` | one sentence | "Any questions about the task before the plan?" — questions are answered BEFORE presenting the plan; if an answer changes the plan, the plan is presented already updated. |
-| `{EXECUTION_PLAN}` | short list | Approach/architecture, what will be touched (files/regions), in what order, and what runs to verify (build/tests/checks). |
+| `{EXECUTION_PLAN}` | short list | The minimum safe implementation: approach, what will be touched, what stays out, in what order, and the proportionate build/tests/checks. |
+| `{INTERMEDIATE_PLAN}` | short list or omission | Omit when no concrete gain justifies it. When present: approach, concrete benefit, added cost, files/regions and verification. |
 | `{ADJUSTMENT_SENTENCE}` | one sentence | "Want to adjust anything?" — adjustments are incorporated and the message re-presented once; a second adjustment round sends the design back to Stage 2 — the gate is not an endless-tweaking loop. |
+| `{CONSENT_QUESTION}` | one sentence | With only the minimum proposal: "Can I start the minimum implementation?" With two alternatives: "Which alternative can I start: minimum or intermediate?" |
 
-**Consent:** explicit ("can start", "go ahead", "approved"). Silence, an "ok" given to a previous question, and the J2 derivation confirmation do **not** count. Without explicit consent: no worktree declaration (trigger #9 fires AFTER consent), no delegation, no direct edit — including process work on the plugin's own instructions.
+**Consent:** explicit ("can start", "go ahead", "approved"). When two alternatives are presented, the response must identify the approved one. Silence, an "ok" given to a previous question, requirement confirmation, and J2 derivation confirmation do **not** count. Without explicit consent: no worktree declaration (trigger #9 fires AFTER consent), no delegation, no direct edit — including process work on the plugin's own instructions. Implement ONLY the approved alternative.
+
+**Security and proportionality:** necessary security care is never removed to make the implementation smaller. Security is not a blanket justification for expansion: additional protection with substantial implementation impact requires a concrete risk explanation and human approval. Tests and other quality care stay proportionate to the approved solution.
+
+**Calibration example:** for a one-off WordPress database cleanup that must be reproducible on empty dumps, the minimum proposal is a simple script or list of SQL statements. A platform, rollback machinery or broad unit/integration/live test infrastructure is an expansion that requires separate explicit approval.
+
+**Expansion or infeasibility after approval:** STOP and present a new proposal for explicit approval before acting. This includes adding a platform, rollback machinery, oracles, live tests, or test/evaluation infrastructure not in the approved plan. If the approved alternative proves infeasible, do not expand it unilaterally.
 
 **Adjustment or refusal is process data:** record the reason in the conversation and act on it — the gate exists to be used, not to be a rubber stamp.
 
