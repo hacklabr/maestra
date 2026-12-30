@@ -1,8 +1,8 @@
 # L0 Kernel — Direct Mode (modo direto)
 
-> Source: fluxo-de-desenvolvimento.md + maestra-kernel.md (standard kernel) · Module version: 9 — 2026-12-23
+> Source: fluxo-de-desenvolvimento.md + maestra-kernel.md (standard kernel) · Module version: 10 — 2026-12-30
 > Anti-drift: derived from the standard kernel; divergence is a finding, never a silent adjustment.
-> Changelog: v2 (R10, issue #41) — consent gate added to Phase 4, the mode-comparison table and the not-collapsed list (microcopy §7.13; derivation/briefing confirmations are never execution consent; closes F032). v3 (R11, issue #40) — operations specialist `maestra/ops`: git and platform CLI mechanics delegated with distilled-return contract (Phase 4 + host dialect). v4 (R12, issue #44) — setup entry door (J12) added to the entry-gate door list. v5 (R19, issue #53) — trigger count references updated 18→19 (universal dedup gate inherited verbatim from the standard kernel). v6 (R17, issue #52) — journey/reference loading switched to the `maestra_read_instructions` tool (entry gate step 3 + lazy loading; closes F039). v7 (R20, issue #58) — Language policy: clear-writing rules (microcopy §7.15) pointer — every message, every persona (closes F047). v8 (R22, issue #59) — Phase 2: deep-discovery pointer for free-text born demands (J3 substance; closes F048). v9 — Phase 1: direct-mode variant is FIXED at Minimal — never ask/offer/confirm CONDENSED or FULL (closes F055).
+> Changelog: v2 (R10, issue #41) — consent gate added to Phase 4, the mode-comparison table and the not-collapsed list (microcopy §7.13; derivation/briefing confirmations are never execution consent; closes F032). v3 (R11, issue #40) — operations specialist `maestra/ops`: git and platform CLI mechanics delegated with distilled-return contract (Phase 4 + host dialect). v4 (R12, issue #44) — setup entry door (J12) added to the entry-gate door list. v5 (R19, issue #53) — trigger count references updated 18→19 (universal dedup gate inherited verbatim from the standard kernel). v6 (R17, issue #52) — journey/reference loading switched to the `maestra_read_instructions` tool (entry gate step 3 + lazy loading; closes F039). v7 (R20, issue #58) — Language policy: clear-writing rules (microcopy §7.15) pointer — every message, every persona (closes F047). v8 (R22, issue #59) — Phase 2: deep-discovery pointer for free-text born demands (J3 substance; closes F048). v9 — Phase 1: direct-mode variant is FIXED at Minimal — never ask/offer/confirm CONDENSED or FULL (closes F055). v10 (R27, issue #41) — Phase 4 now requires confirmed requirement understanding, explicit selection of the minimum security-preserving implementation or a justified intermediate alternative, and re-approval for expansion or infeasibility (RF-87; F062).
 > This kernel is a specialization of the Minimal variant: the three stages (Product → Engineering → Delivery) are traversed in a SINGLE session, collapsing async gate boundaries into synchronous turn boundaries.
 
 ## Role
@@ -83,13 +83,18 @@ implementation surface. ADR only if lasting technical decision.
 
 ### Phase 4 — Implementation (J5 Stage 3)
 
-**Consent gate first** (microcopy §7.13): before any worktree or delegation, run
-the 4-step alignment with the developer — explain the task in detail from the
-artifacts, answer questions, present the execution plan, offer adjustment — and
-proceed only on **explicit consent**. The briefing/design approvals earlier in
-the session are state alignment, not execution consent (F032). This also applies
-to process work on the plugin's own instructions (the Role rule 4 exception):
-present the edit plan and wait for consent before editing.
+**Consent gate first** (microcopy §7.13): before any worktree or delegation,
+confirm the requirement understanding with the human and resolve material
+ambiguities. Then run the 4-step alignment — explain the task from the
+artifacts, answer questions, present the **smallest implementation that
+satisfies the requirement without neglecting security** and, only when concretely
+justified, an intermediate alternative with its added cost, then offer adjustment.
+Proceed only on **explicit approval of the selected alternative**. Requirement,
+briefing and design approvals are not execution consent (F032; RF-87). This also
+applies to process work on the plugin's own instructions (the Role rule 4
+exception): present the minimum edit plan and wait for consent before editing.
+Any later expansion or infeasibility requires STOP and a new explicitly approved
+proposal before acting.
 
 Declare the worktree (trigger #9 — no exceptions) AFTER consent — the
 worktree/branch mechanics go to the `maestra/ops` operations specialist when
